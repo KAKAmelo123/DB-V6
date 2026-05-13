@@ -1,0 +1,1730 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Mon Dashboard</title>
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f0f14" id="theme-color-meta">
+<meta name="mobile-web-app-capable" content="yes">
+
+<!-- iOS Safari PWA -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dashboard">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+<!-- Splash screens iOS (optionnel) -->
+<meta name="format-detection" content="telephone=no">
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f0f14;--card:#1a1a24;--card2:#22222e;--border:#2c2c3c;
+  --text:#f0f0f8;--muted:#686880;--radius:16px;--rsm:10px;
+  --accent:#1a8cff;--green:#2eb872;--red:#e05252;--gold:#f5a623;--purple:#c084fc;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+[data-theme="light"]{
+  --bg:#f2f2f7;--card:#ffffff;--card2:#f7f7fb;--border:#e2e2ec;
+  --text:#0f0f14;--muted:#9999aa;
+}
+html,body{height:100%;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',sans-serif;color:var(--text);}
+.app{max-width:430px;margin:0 auto;min-height:100vh;padding-bottom:calc(86px + var(--safe-bottom));padding-top:var(--safe-top);position:relative;}
+.statusbar{display:flex;justify-content:space-between;align-items:center;padding:12px 20px 4px;font-size:12px;font-weight:600;color:var(--muted);}
+.tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:430px;max-width:100vw;background:var(--card);border-top:.5px solid var(--border);display:flex;padding:8px 0;padding-bottom:calc(8px + var(--safe-bottom));z-index:100;}
+.fab{position:fixed;bottom:calc(94px + var(--safe-bottom));right:calc(50% - 215px + 16px);width:54px;height:54px;border-radius:50%;background:var(--accent);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 24px rgba(26,140,255,.4);z-index:99;transition:transform .15s;}
+.fab:active{transform:scale(.9);}
+.fab i{font-size:26px;color:#fff;}
+
+/* ── Section tints ── */
+.tint-swim   { background: linear-gradient(180deg,rgba(14,90,160,.35) 0%,transparent 280px); }
+.tint-muscu  { background: linear-gradient(180deg,rgba(60,60,60,.5)  0%,transparent 280px); }
+.tint-trade-pos { background: linear-gradient(180deg,rgba(10,50,20,.55) 0%,transparent 280px); }
+.tint-trade-neg { background: linear-gradient(180deg,rgba(50,10,10,.55) 0%,transparent 280px); }
+.tint-lifestyle { background: linear-gradient(180deg,rgba(100,30,160,.3) 0%,transparent 280px); }
+.tint-cours  { background: linear-gradient(180deg,rgba(240,240,255,.06) 0%,transparent 280px); }
+[data-theme="light"] .tint-swim    { background: linear-gradient(180deg,rgba(14,90,180,.10) 0%,transparent 280px); }
+[data-theme="light"] .tint-muscu   { background: linear-gradient(180deg,rgba(100,100,110,.10) 0%,transparent 280px); }
+[data-theme="light"] .tint-trade-pos { background: linear-gradient(180deg,rgba(10,100,40,.08) 0%,transparent 280px); }
+[data-theme="light"] .tint-trade-neg { background: linear-gradient(180deg,rgba(160,20,20,.07) 0%,transparent 280px); }
+[data-theme="light"] .tint-lifestyle { background: linear-gradient(180deg,rgba(140,40,220,.07) 0%,transparent 280px); }
+[data-theme="light"] .tint-cours   { background: linear-gradient(180deg,rgba(0,0,40,.04) 0%,transparent 280px); }
+
+/* ── Status & Header ── */
+.statusbar{display:flex;justify-content:space-between;align-items:center;padding:12px 20px 4px;font-size:12px;font-weight:600;color:var(--muted);}
+.header{padding:6px 20px 14px;display:flex;align-items:center;gap:10px;}
+.header h1{font-size:26px;font-weight:800;color:var(--text);flex:1;}
+.icon-btn{width:38px;height:38px;border-radius:50%;background:var(--card2);border:.5px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);font-size:18px;flex-shrink:0;transition:opacity .15s;}
+.icon-btn:active{opacity:.6;}
+.avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#1a8cff,#00d4aa);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff;flex-shrink:0;}
+
+/* ── Content & Pages ── */
+.content{padding:0 16px 16px;}
+.page{display:none;animation:fu .22s ease;}
+.page.active{display:block;}
+@keyframes fu{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── Tab bar ── */
+.tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:430px;max-width:100vw;background:var(--card);border-top:.5px solid var(--border);display:flex;padding:8px 0 20px;z-index:100;}
+.tabitem{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;color:var(--muted);font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;transition:color .15s;}
+.tabitem.active{color:var(--accent);}
+.tabitem i{font-size:21px;}
+
+/* ── Sub-tabs ── */
+.subtabs{display:flex;gap:8px;margin-bottom:16px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none;}
+.subtabs::-webkit-scrollbar{display:none;}
+.stab{padding:8px 18px;border-radius:20px;font-size:13px;font-weight:700;border:1px solid var(--border);background:var(--card2);color:var(--muted);cursor:pointer;white-space:nowrap;flex-shrink:0;transition:all .15s;}
+.stab.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+.subpage{display:none;}.subpage.active{display:block;}
+
+/* ── Generic cards ── */
+.card{background:var(--card);border:.5px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px;}
+.card2{background:var(--card2);border-radius:var(--rsm);padding:12px;}
+.seclbl{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin:18px 0 10px;}
+
+/* ── Stats grid ── */
+.sgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px;}
+.scard{background:var(--card2);border-radius:var(--rsm);padding:14px;}
+.slbl{font-size:11px;color:var(--muted);margin-bottom:4px;}
+.sval{font-size:22px;font-weight:800;color:var(--text);}
+.sunit{font-size:12px;font-weight:400;color:var(--muted);}
+
+/* ── FAB ── */
+.fab{position:fixed;bottom:94px;right:calc(50% - 215px + 16px);width:54px;height:54px;border-radius:50%;background:var(--accent);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 24px rgba(26,140,255,.4);z-index:99;transition:transform .15s;}
+.fab:active{transform:scale(.9);}
+.fab i{font-size:26px;color:#fff;}
+
+/* ── Modals ── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(6px);}
+.overlay.open{display:flex;}
+.modal{width:100%;max-width:430px;background:var(--card);border-radius:24px 24px 0 0;padding:20px 20px 44px;max-height:92vh;overflow-y:auto;}
+.mhandle{width:40px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 18px;}
+.modal h2{font-size:20px;font-weight:800;margin-bottom:18px;}
+.fg{margin-bottom:12px;}
+.fg label{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.07em;}
+.fg input,.fg select,.fg textarea{width:100%;padding:12px 14px;border-radius:var(--rsm);border:1px solid var(--border);background:var(--card2);color:var(--text);font-size:15px;font-family:inherit;outline:none;transition:border-color .15s;}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--accent);}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.frow3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+.calcbox{background:var(--card2);border-radius:var(--rsm);padding:14px;margin-bottom:12px;display:flex;justify-content:space-around;}
+.citem{text-align:center;}
+.cval{font-size:20px;font-weight:800;color:var(--text);}
+.clbl{font-size:11px;color:var(--muted);}
+.disc-big{font-size:30px;font-weight:900;color:var(--accent);text-align:center;margin:4px 0;}
+.rng{width:100%;margin:4px 0 12px;accent-color:var(--accent);}
+.btn{width:100%;padding:14px;border-radius:var(--radius);font-size:15px;font-weight:800;border:none;cursor:pointer;transition:opacity .15s;display:block;}
+.btn:active{opacity:.8;}
+.btnp{background:var(--accent);color:#fff;}
+.btng{background:transparent;color:var(--muted);border:1px solid var(--border);margin-top:8px;}
+
+/* ── Colors ── */
+.pos{color:var(--green);}.neg{color:var(--red);}
+.td-buy{background:rgba(46,184,114,.12);color:var(--green);}
+.td-sell{background:rgba(224,82,82,.12);color:var(--red);}
+.swim-c{color:#38bdf8;}
+.swim-card{background:rgba(14,90,160,.15);border:.5px solid rgba(56,189,248,.18);}
+[data-theme="light"] .swim-card{background:rgba(14,90,180,.07);}
+
+/* ── Home quick cards ── */
+.hgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px;}
+.hcard{background:var(--card);border:.5px solid var(--border);border-radius:var(--radius);padding:14px;cursor:pointer;transition:transform .15s,opacity .15s;}
+.hcard:active{transform:scale(.96);opacity:.85;}
+.hcico{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:10px;}
+.hclbl{font-size:11px;color:var(--muted);margin-bottom:2px;}
+.hcval{font-size:22px;font-weight:900;color:var(--text);}
+
+/* ── Week grid ── */
+.wgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:14px;}
+.wday{background:var(--card);border:.5px solid var(--border);border-radius:var(--rsm);padding:8px 3px;text-align:center;cursor:pointer;transition:all .15s;}
+.wday.active{background:var(--accent);border-color:var(--accent);}
+.wday.has{border-color:#666;}
+.wdname{font-size:9px;color:var(--muted);font-weight:700;text-transform:uppercase;}
+.wday.active .wdname,.wday.active .wdsess{color:#fff;}
+.wdsess{font-size:9px;font-weight:700;color:var(--text);margin-top:3px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+.wdot{width:5px;height:5px;border-radius:50%;background:var(--green);margin:3px auto 0;}
+
+/* ── Exercise blocks ── */
+.exblock{background:var(--card);border:.5px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:10px;}
+.exhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.exname{font-size:14px;font-weight:800;color:var(--text);}
+.exgrp{font-size:11px;color:var(--muted);background:var(--card2);padding:2px 8px;border-radius:8px;}
+.setscol{display:flex;flex-direction:column;gap:6px;}
+.setrow{display:grid;grid-template-columns:26px 1fr 1fr 26px;gap:8px;align-items:center;}
+.setbadge{width:22px;height:22px;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--muted);}
+.setin{padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--card2);color:var(--text);font-size:14px;font-weight:700;text-align:center;width:100%;outline:none;}
+.setin:focus{border-color:var(--accent);}
+.setdel{background:transparent;border:none;color:var(--muted);cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;}
+.addsetbtn{width:100%;padding:8px;border-radius:8px;border:1px dashed var(--border);background:transparent;color:var(--accent);font-size:13px;font-weight:700;cursor:pointer;margin-top:6px;}
+
+/* ── Session template cards ── */
+.sesscard{background:var(--card);border:.5px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:8px;cursor:pointer;transition:opacity .15s;}
+.sesscard:active{opacity:.7;}
+.sesshead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.sessname{font-size:15px;font-weight:800;color:var(--text);}
+.sesscount{font-size:11px;color:var(--muted);background:var(--card2);padding:2px 8px;border-radius:8px;}
+.exchips{display:flex;flex-wrap:wrap;gap:5px;}
+.exchip{font-size:11px;color:var(--muted);background:var(--card2);padding:2px 8px;border-radius:8px;}
+
+/* ── PNL hero ── */
+.pnlhero{background:var(--card);border:.5px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:14px;}
+.pnllbl{font-size:12px;color:var(--muted);margin-bottom:4px;}
+.pnlbig{font-size:38px;font-weight:900;}
+.pnlstats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px;}
+.pnls{text-align:center;}
+.pnlsv{font-size:16px;font-weight:800;color:var(--text);}
+.pnlsl{font-size:10px;color:var(--muted);}
+.chartwrap{position:relative;height:140px;}
+
+/* ── Trade rows ── */
+.traderow{background:var(--card);border:.5px solid var(--border);border-radius:var(--rsm);padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px;}
+.tradedir{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.trinfo{flex:1;min-width:0;}
+.trpair{font-size:14px;font-weight:800;color:var(--text);}
+.trmeta{font-size:11px;color:var(--muted);}
+.trright{text-align:right;flex-shrink:0;}
+.trpips{font-size:15px;font-weight:800;}
+
+/* ── Budget ── */
+.bcat{margin-bottom:14px;}
+.bcath{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;}
+.bcatn{font-size:13px;font-weight:700;color:var(--text);}
+.bcatamt{font-size:12px;color:var(--muted);}
+.bbarw{height:6px;background:var(--card2);border-radius:3px;overflow:hidden;}
+.bbar{height:100%;border-radius:3px;transition:width .5s;}
+.bok{background:var(--accent);}.bwarn{background:var(--gold);}.bover{background:var(--red);}
+.bcatdel{background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:14px;padding:2px 6px;}
+
+/* ── Habits ── */
+.hrow{background:var(--card);border:.5px solid var(--border);border-radius:var(--rsm);padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px;}
+.hemi{font-size:22px;flex-shrink:0;}
+.hname{flex:1;font-size:14px;font-weight:700;color:var(--text);}
+.hbtn{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--border);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:all .15s;}
+.hbtn.y{background:rgba(46,184,114,.15);border-color:var(--green);color:var(--green);}
+.hbtn.n{background:rgba(224,82,82,.15);border-color:var(--red);color:var(--red);}
+.hdel{background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:14px;display:flex;align-items:center;}
+
+/* ── Tasks ── */
+.taskrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:.5px solid var(--border);cursor:pointer;}
+.tchk{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.tchk.done{background:var(--green);border-color:var(--green);}
+.ttxt{flex:1;font-size:13px;color:var(--text);}
+.ttxt.done{text-decoration:line-through;color:var(--muted);}
+.ttag{font-size:10px;padding:2px 7px;border-radius:8px;font-weight:700;}
+
+/* ── Prog bar ── */
+.progwrap{height:8px;background:var(--card2);border-radius:4px;overflow:hidden;margin-top:8px;}
+.progbar{height:100%;border-radius:4px;background:var(--green);transition:width .4s;}
+
+/* ── Settings ── */
+.srow{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:.5px solid var(--border);}
+.srow:last-child{border-bottom:none;}
+.stitle{font-size:14px;font-weight:700;color:var(--text);}
+.ssub{font-size:11px;color:var(--muted);}
+.toggle{width:46px;height:26px;border-radius:13px;background:var(--card2);border:1px solid var(--border);cursor:pointer;position:relative;transition:background .2s;}
+.toggle.on{background:var(--accent);}
+.tknob{width:20px;height:20px;border-radius:50%;background:#fff;position:absolute;top:2px;left:2px;transition:left .2s;box-shadow:0 1px 4px rgba(0,0,0,.4);}
+.toggle.on .tknob{left:22px;}
+.emiinput{width:54px;padding:6px;border-radius:8px;border:1px solid var(--border);background:var(--card2);color:var(--text);font-size:20px;text-align:center;outline:none;}
+
+/* ── Muscu home prog ── */
+.mhprow{display:flex;align-items:center;gap:8px;margin-bottom:12px;}
+.mhpname{font-size:13px;font-weight:700;color:var(--text);min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.mhpdiff{font-size:13px;font-weight:800;flex-shrink:0;}
+.mhpbar{flex:1;height:4px;background:var(--card2);border-radius:2px;overflow:hidden;max-width:80px;}
+.mhpfill{height:100%;border-radius:2px;}
+
+/* ── Empty ── */
+.empty{text-align:center;padding:32px 20px;color:var(--muted);font-size:14px;}
+.empty i{font-size:38px;display:block;margin-bottom:8px;opacity:.35;}
+
+/* ── Toast ── */
+.toast{position:fixed;top:56px;left:50%;transform:translateX(-50%) translateY(-10px);background:var(--text);color:var(--bg);padding:10px 22px;border-radius:20px;font-size:13px;font-weight:700;z-index:600;opacity:0;transition:all .25s;pointer-events:none;white-space:nowrap;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+<!-- ==================== HOME ==================== -->
+<div id="page-home" class="page active">
+  <div class="statusbar"><span id="clock">9:41</span><div style="display:flex;gap:5px;"><i class="ti ti-wifi" style="font-size:13px;"></i><i class="ti ti-battery" style="font-size:13px;"></i></div></div>
+  <div class="header">
+    <div class="icon-btn" onclick="goTab('settings')"><i class="ti ti-settings"></i></div>
+    <h1>Dashboard</h1>
+    <div class="icon-btn" onclick="goTab('report')" style="color:var(--gold);border-color:rgba(245,166,35,.3);" title="Compte rendu"><i class="ti ti-chart-bar"></i></div>
+  </div>
+  <div class="content">
+    <div class="card" style="margin-bottom:14px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+        <button onclick="shiftDay(-1)" style="background:var(--card2);border:.5px solid var(--border);border-radius:50%;width:34px;height:34px;cursor:pointer;color:var(--muted);font-size:18px;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="ti ti-chevron-left"></i></button>
+        <div style="text-align:center;flex:1;">
+          <div style="font-size:12px;color:var(--muted);" id="hday"></div>
+          <div style="font-size:18px;font-weight:800;color:var(--text);" id="hdate"></div>
+        </div>
+        <button onclick="shiftDay(1)" style="background:var(--card2);border:.5px solid var(--border);border-radius:50%;width:34px;height:34px;cursor:pointer;color:var(--muted);font-size:18px;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="ti ti-chevron-right"></i></button>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:center;gap:8px;">
+        <span style="background:rgba(245,166,35,.15);color:var(--gold);padding:4px 12px;border-radius:20px;font-size:12px;font-weight:800;">🔥 7 jours de série</span>
+        <button id="today-btn" onclick="goToday()" style="display:none;background:var(--accent);border:none;border-radius:20px;padding:4px 12px;font-size:12px;font-weight:800;color:#fff;cursor:pointer;">Aujourd'hui</button>
+      </div>
+    </div>
+    <div class="seclbl">Vue rapide</div>
+    <div class="hgrid">
+      <div class="hcard" onclick="goTab('sport')">
+        <div class="hcico" style="background:rgba(60,60,60,.4);"><span id="emo-sport">🏋️</span></div>
+        <div class="hclbl">Muscu aujourd'hui</div>
+        <div class="hcval" id="hc-muscu">—</div>
+      </div>
+      <div class="hcard" onclick="goTab('finance')">
+        <div class="hcico" style="background:rgba(46,184,114,.12);"><span id="emo-trading">📈</span></div>
+        <div class="hclbl">PNL du mois</div>
+        <div class="hcval pos" id="hc-pnl">+0 $</div>
+      </div>
+      <div class="hcard" onclick="goTab('lifestyle')">
+        <div class="hcico" style="background:rgba(192,132,252,.12);"><span id="emo-lifestyle">💜</span></div>
+        <div class="hclbl">Habitudes du jour</div>
+        <div class="hcval" id="hc-habits">0/0</div>
+      </div>
+      <div class="hcard" onclick="goTab('cours')">
+        <div class="hcico" style="background:rgba(240,240,255,.07);"><span id="emo-cours">📚</span></div>
+        <div class="hclbl">Cours</div>
+        <div class="hcval" id="hc-cours">0 tâche</div>
+      </div>
+    </div>
+    <div class="seclbl">Progression musculation</div>
+    <div class="card" id="home-muscu-prog"><div class="empty"><i class="ti ti-barbell"></i>Lance ta première séance</div></div>
+    <div class="seclbl">Derniers trades</div>
+    <div id="home-trades"><div class="empty" style="padding:16px 0;"><i class="ti ti-chart-candle"></i>Aucun trade</div></div>
+  </div>
+</div>
+
+<!-- ==================== SPORT ==================== -->
+<div id="page-sport" class="page">
+  <div class="statusbar"><span id="clock2">9:41</span></div>
+  <div class="header">
+    <h1>Sport</h1>
+    <div class="icon-btn" style="color:#38bdf8;border-color:rgba(56,189,248,.25);"><i class="ti ti-swimming"></i></div>
+  </div>
+  <div class="content">
+    <div class="subtabs">
+      <div class="stab active" onclick="switchSub('sport','swim',this)">Natation</div>
+      <div class="stab" onclick="switchSub('sport','muscu',this)">Musculation</div>
+    </div>
+
+    <!-- SWIM -->
+    <div id="sport-swim" class="subpage active">
+      <div class="sgrid">
+        <div class="scard swim-card"><div class="slbl">Distance mensuelle</div><div class="sval swim-c" id="sw-dist">0<span class="sunit"> m</span></div></div>
+        <div class="scard swim-card"><div class="slbl">Séances ce mois</div><div class="sval swim-c" id="sw-sess">0</div></div>
+        <div class="scard swim-card" style="grid-column:span 2;"><div class="slbl">Distance moyenne / séance</div><div class="sval swim-c" id="sw-avg">0<span class="sunit"> m</span></div></div>
+      </div>
+      <div class="seclbl">Séances</div>
+      <div id="swim-sessions-list"></div>
+    </div>
+
+    <!-- MUSCU -->
+    <div id="sport-muscu" class="subpage">
+      <div class="seclbl">Semaine en cours</div>
+      <div class="wgrid" id="week-grid"></div>
+      <div id="day-content"></div>
+      <div class="seclbl">Séances enregistrées</div>
+      <div id="sessions-list"></div>
+      <!-- Poids corporel en bas -->
+      <div class="seclbl" style="display:flex;justify-content:space-between;align-items:center;">
+        <span>Poids corporel</span>
+        <button onclick="openWeightModal()" style="background:transparent;border:none;color:var(--accent);font-size:13px;font-weight:700;cursor:pointer;">+ Enregistrer</button>
+      </div>
+      <div class="card" style="margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div><div style="font-size:12px;color:var(--muted);">Poids actuel</div><div style="font-size:24px;font-weight:900;color:var(--text);" id="muscu-current-weight">— kg</div></div>
+          <div style="text-align:right;"><div style="font-size:12px;color:var(--muted);">Évolution</div><div style="font-size:16px;font-weight:800;" id="muscu-weight-diff">—</div></div>
+        </div>
+        <div style="height:70px;position:relative;"><canvas id="weightChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== FINANCE ==================== -->
+<div id="page-finance" class="page">
+  <div class="statusbar"><span></span></div>
+  <div class="header">
+    <h1>Finance</h1>
+    <div class="icon-btn"><i class="ti ti-chart-line"></i></div>
+  </div>
+  <div class="content">
+    <div class="subtabs">
+      <div class="stab active" onclick="switchSub('finance','trading',this)">Trading</div>
+      <div class="stab" onclick="switchSub('finance','gestion',this)">Gestion</div>
+    </div>
+
+    <!-- TRADING -->
+    <div id="finance-trading" class="subpage active">
+      <div class="pnlhero" id="pnlhero">
+        <div class="pnllbl">PNL du mois</div>
+        <div class="pnlbig pos" id="pnl-big">+0 $</div>
+        <div class="pnlstats">
+          <div class="pnls"><div class="pnlsv pos" id="st-wins">0</div><div class="pnlsl">Wins</div></div>
+          <div class="pnls"><div class="pnlsv neg" id="st-losses">0</div><div class="pnlsl">Losses</div></div>
+          <div class="pnls"><div class="pnlsv" id="st-wr">—</div><div class="pnlsl">Win %</div></div>
+          <div class="pnls"><div class="pnlsv" id="st-rr">—</div><div class="pnlsl">RR moy.</div></div>
+        </div>
+        <div style="margin-top:10px;font-size:12px;color:var(--muted);">Discipline moy. : <span id="st-disc" style="font-weight:800;color:var(--accent);">—</span></div>
+      </div>
+      <div class="card" style="padding:14px;">
+        <div style="font-size:13px;font-weight:800;margin-bottom:10px;">Courbe PNL cumulé</div>
+        <div class="chartwrap"><canvas id="pnlChart"></canvas></div>
+      </div>
+      <div class="seclbl">Journal des trades</div>
+      <div id="trades-list"><div class="empty"><i class="ti ti-chart-candle"></i>Appuie sur + pour logger ton premier trade</div></div>
+    </div>
+
+    <!-- GESTION -->
+    <div id="finance-gestion" class="subpage">
+      <div class="card">
+        <div class="pnllbl">Solde total — <span id="gest-month"></span></div>
+        <div style="font-size:34px;font-weight:900;color:var(--text);" id="gest-solde">0 €</div>
+        <div style="display:flex;gap:16px;margin-top:10px;">
+          <div style="font-size:12px;color:var(--muted);">Budget total <span style="font-weight:800;color:var(--green);" id="gest-in">0 €</span></div>
+          <div style="font-size:12px;color:var(--muted);">Dépensé <span style="font-weight:800;color:var(--red);" id="gest-out">0 €</span></div>
+        </div>
+      </div>
+      <div class="card" style="padding:14px;margin-bottom:12px;">
+        <div style="font-size:13px;font-weight:800;margin-bottom:12px;">Répartition des dépenses</div>
+        <div style="display:flex;align-items:center;gap:16px;">
+          <div style="position:relative;width:140px;height:140px;flex-shrink:0;"><canvas id="pieChart"></canvas></div>
+          <div id="pie-legend" style="flex:1;"></div>
+        </div>
+      </div>
+      <div class="seclbl">Budget par catégorie</div>
+      <div class="card" id="budget-wrap"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== LIFESTYLE ==================== -->
+<div id="page-lifestyle" class="page tint-lifestyle">
+  <div class="statusbar"><span></span></div>
+  <div class="header">
+    <h1>Lifestyle</h1>
+    <div class="icon-btn" style="color:var(--purple);border-color:rgba(192,132,252,.25);"><i class="ti ti-heart"></i></div>
+  </div>
+  <div class="content">
+    <div class="card" style="margin-bottom:14px;">
+      <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">Score du jour</div>
+      <div style="font-size:36px;font-weight:900;"><span id="ls-done">0</span><span style="font-size:16px;font-weight:400;color:var(--muted);"> / <span id="ls-total">0</span></span></div>
+      <div class="progwrap"><div class="progbar" id="ls-bar" style="width:0%"></div></div>
+    </div>
+    <!-- Tâches programmées du jour -->
+    <div id="ls-scheduled-today"></div>
+    <div class="seclbl">Habitudes quotidiennes</div>
+    <div id="habits-list"></div>
+    <div class="seclbl" style="display:flex;justify-content:space-between;align-items:center;">
+      <span>Tâches programmées</span>
+      <button onclick="openOv('ov-ls-task')" style="background:transparent;border:none;color:var(--accent);font-size:13px;font-weight:700;cursor:pointer;">+ Programmer</button>
+    </div>
+    <div id="ls-scheduled-all"></div>
+  </div>
+</div>
+
+<!-- ==================== COURS ==================== -->
+<div id="page-cours" class="page tint-cours">
+  <div class="statusbar"><span></span></div>
+  <div class="header">
+    <h1>Cours & Agenda</h1>
+    <div class="icon-btn"><i class="ti ti-book"></i></div>
+  </div>
+  <div class="content">
+    <div id="tasks-container"></div>
+  </div>
+</div>
+
+<!-- ==================== REPORT ==================== -->
+<div id="page-report" class="page">
+  <div class="statusbar"><span></span></div>
+  <div class="header">
+    <div class="icon-btn" onclick="goTab('home')"><i class="ti ti-arrow-left"></i></div>
+    <h1>Compte rendu</h1>
+    <div class="icon-btn" style="color:var(--gold);"><i class="ti ti-chart-bar"></i></div>
+  </div>
+  <div class="content" id="report-content">
+    <div class="empty"><i class="ti ti-loader"></i>Chargement...</div>
+  </div>
+</div>
+
+<!-- ==================== SETTINGS ==================== -->
+<div id="page-settings" class="page">
+  <div class="statusbar"><span></span></div>
+  <div class="header">
+    <div class="icon-btn" onclick="goTab('home')"><i class="ti ti-arrow-left"></i></div>
+    <h1>Paramètres</h1>
+  </div>
+  <div class="content">
+    <div class="seclbl">Apparence</div>
+    <div class="card">
+      <div class="srow">
+        <div><div class="stitle">Thème sombre</div><div class="ssub">Mode nuit</div></div>
+        <div class="toggle on" id="theme-tog" onclick="toggleTheme()"><div class="tknob"></div></div>
+      </div>
+    </div>
+    <div class="seclbl">Émojis des activités</div>
+    <div class="card">
+      <div class="srow"><div><div class="stitle">Sport / Muscu</div></div><input class="emiinput" id="ei-sport" value="🏋️" maxlength="2" oninput="setEmoji('sport',this.value)"></div>
+      <div class="srow"><div><div class="stitle">Natation</div></div><input class="emiinput" id="ei-swim" value="🏊" maxlength="2" oninput="setEmoji('swim',this.value)"></div>
+      <div class="srow"><div><div class="stitle">Trading</div></div><input class="emiinput" id="ei-trading" value="📈" maxlength="2" oninput="setEmoji('trading',this.value)"></div>
+      <div class="srow"><div><div class="stitle">Lifestyle</div></div><input class="emiinput" id="ei-lifestyle" value="💜" maxlength="2" oninput="setEmoji('lifestyle',this.value)"></div>
+      <div class="srow"><div><div class="stitle">Cours</div></div><input class="emiinput" id="ei-cours" value="📚" maxlength="2" oninput="setEmoji('cours',this.value)"></div>
+    </div>
+    <div class="seclbl">Compte</div>
+    <div class="card">
+      <div class="srow">
+        <div><div class="stitle">Initiales</div><div class="ssub">Affiché sur l'avatar</div></div>
+        <input style="width:80px;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--card2);color:var(--text);font-size:14px;text-align:center;outline:none;" value="TK" maxlength="3" oninput="document.getElementById('home-avatar').textContent=this.value.toUpperCase()||'?'">
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TAB BAR -->
+<nav class="tabbar">
+  <div class="tabitem active" id="tab-home" onclick="goTab('home')"><i class="ti ti-home"></i><span>Accueil</span></div>
+  <div class="tabitem" id="tab-sport" onclick="goTab('sport')"><i class="ti ti-swimming"></i><span>Sport</span></div>
+  <div class="tabitem" id="tab-finance" onclick="goTab('finance')"><i class="ti ti-chart-line"></i><span>Finance</span></div>
+  <div class="tabitem" id="tab-lifestyle" onclick="goTab('lifestyle')"><i class="ti ti-heart"></i><span>Lifestyle</span></div>
+  <div class="tabitem" id="tab-cours" onclick="goTab('cours')"><i class="ti ti-book"></i><span>Cours</span></div>
+</nav>
+</div><!-- end .app -->
+
+<button class="fab" id="fab" onclick="openFAB()"><i class="ti ti-plus"></i></button>
+<div class="toast" id="toast"></div>
+
+<!-- ===== MODAL TRADE ===== -->
+<div class="overlay" id="ov-trade">
+<div class="modal">
+  <div class="mhandle"></div><h2>Nouveau trade</h2>
+  <div class="frow">
+    <div class="fg"><label>Paire</label>
+      <select id="t-devise"><option>EUR/USD</option><option>GBP/USD</option><option>USD/JPY</option><option>GBP/JPY</option><option>USD/CHF</option><option>AUD/USD</option><option>NZD/USD</option><option>XAU/USD</option><option>US30</option><option>NAS100</option></select>
+    </div>
+    <div class="fg"><label>Direction</label><select id="t-dir"><option value="long">Long ↑</option><option value="short">Short ↓</option></select></div>
+  </div>
+  <div class="frow">
+    <div class="fg"><label>Date</label><input type="date" id="t-date"></div>
+    <div class="fg"><label>Heure</label><input type="time" id="t-time"></div>
+  </div>
+  <div class="frow3">
+    <div class="fg"><label>Entrée (PE)</label><input type="number" id="t-pe" placeholder="1.0820" step="any" oninput="calcTrade()"></div>
+    <div class="fg"><label>Stop Loss</label><input type="number" id="t-sl" placeholder="1.0800" step="any" oninput="calcTrade()"></div>
+    <div class="fg"><label>Take Profit</label><input type="number" id="t-tp" placeholder="1.0860" step="any" oninput="calcTrade()"></div>
+  </div>
+  <div class="calcbox">
+    <div class="citem"><div class="cval" id="c-rr">—</div><div class="clbl">Risk/Reward</div></div>
+    <div class="citem"><div class="cval" id="c-psl">—</div><div class="clbl">Pips SL</div></div>
+    <div class="citem"><div class="cval" id="c-ptp">—</div><div class="clbl">Pips TP</div></div>
+  </div>
+  <div class="frow">
+    <div class="fg"><label>Résultat</label><select id="t-result"><option value="">En cours</option><option value="win">Win ✓</option><option value="loss">Loss ✗</option></select></div>
+    <div class="fg"><label>PNL ($)</label><input type="number" id="t-pnl" placeholder="ex: 45"></div>
+  </div>
+  <div class="fg">
+    <label>Discipline</label>
+    <div class="disc-big"><span id="disc-num">7</span>/10</div>
+    <input type="range" class="rng" min="1" max="10" value="7" id="t-disc" oninput="document.getElementById('disc-num').textContent=this.value">
+  </div>
+  <div class="fg"><label>Notes / avis</label><textarea id="t-note" rows="2" placeholder="Configuration, émotions, points d'amélioration..." style="resize:none;"></textarea></div>
+  <button class="btn btnp" onclick="saveTrade()">Enregistrer le trade</button>
+  <button class="btn btng" onclick="closeOv('ov-trade')">Annuler</button>
+</div></div>
+
+<!-- ===== MODAL HABIT ===== -->
+<div class="overlay" id="ov-habit">
+<div class="modal">
+  <div class="mhandle"></div><h2>Nouvelle habitude</h2>
+  <div class="fg"><label>Nom</label><input type="text" id="h-name" placeholder="Ex: Méditation, Hydratation..."></div>
+  <div class="fg"><label>Emoji</label><input type="text" id="h-emoji" placeholder="🧘 💧 📖 🏃" maxlength="2"></div>
+  <button class="btn btnp" onclick="saveHabit()">Ajouter</button>
+  <button class="btn btng" onclick="closeOv('ov-habit')">Annuler</button>
+</div></div>
+
+<!-- ===== MODAL SESSION ===== -->
+<div class="overlay" id="ov-session">
+<div class="modal">
+  <div class="mhandle"></div><h2 id="msess-title">Nouvelle séance type</h2>
+  <div class="fg"><label>Nom de la séance</label><input type="text" id="ms-name" placeholder="Ex: Push 1, Pull, Legs..."></div>
+  <div id="ms-exlist"></div>
+  <button class="btn btng" onclick="addExModal()" style="margin-bottom:10px;"><i class="ti ti-plus"></i> Ajouter un exercice</button>
+  <button class="btn btnp" onclick="saveSession()">Enregistrer</button>
+  <button class="btn btng" onclick="closeOv('ov-session')">Annuler</button>
+</div></div>
+
+<!-- ===== MODAL ASSIGN DAY ===== -->
+<div class="overlay" id="ov-assign">
+<div class="modal">
+  <div class="mhandle"></div><h2 id="assign-title">Assigner une séance</h2>
+  <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Choisis la séance pour ce jour :</p>
+  <div id="assign-list"></div>
+  <button class="btn btng" onclick="assignDay(null)">Repos ce jour</button>
+  <button class="btn btng" onclick="closeOv('ov-assign')">Annuler</button>
+</div></div>
+
+<!-- ===== MODAL BUDGET ===== -->
+<div class="overlay" id="ov-budget">
+<div class="modal">
+  <div class="mhandle"></div><h2>Nouvelle catégorie</h2>
+  <div class="fg"><label>Nom</label><input type="text" id="bc-name" placeholder="Ex: Abonnements, Essence..."></div>
+  <div class="frow">
+    <div class="fg"><label>Dépensé (€)</label><input type="number" id="bc-spent" placeholder="0"></div>
+    <div class="fg"><label>Budget max (€)</label><input type="number" id="bc-max" placeholder="200"></div>
+  </div>
+  <button class="btn btnp" onclick="saveBudget()">Ajouter</button>
+  <button class="btn btng" onclick="closeOv('ov-budget')">Annuler</button>
+</div></div>
+
+<!-- ===== MODAL SWIM ===== -->
+<div class="overlay" id="ov-swim">
+<div class="modal">
+  <div class="mhandle"></div><h2>Nouvelle séance natation</h2>
+  <div class="fg"><label>Date</label><input type="date" id="sw-date"></div>
+  <div class="fg">
+    <label>Distance (mètres)</label>
+    <input type="number" id="sw-dist-in" placeholder="Ex: 2400" oninput="calcLaps()">
+  </div>
+  <div class="calcbox">
+    <div class="citem"><div class="cval swim-c" id="sw-laps-calc">—</div><div class="clbl">Laps (50m)</div></div>
+    <div class="citem"><div class="cval swim-c" id="sw-dist-calc">—</div><div class="clbl">Mètres</div></div>
+  </div>
+  <div class="frow">
+    <div class="fg"><label>Durée</label><input type="text" id="sw-dur" placeholder="Ex: 1h02"></div>
+    <div class="fg"><label>Style</label>
+      <select id="sw-style">
+        <option>Crawl</option><option>Dos crawlé</option><option>Brasse</option>
+        <option>Papillon</option><option>Crawl / Dos</option><option>Mixte</option>
+      </select>
+    </div>
+  </div>
+  <div class="fg"><label>Notes (optionnel)</label><input type="text" id="sw-note" placeholder="Intensité, ressentis..."></div>
+  <button class="btn btnp" onclick="saveSwimSession()">Enregistrer</button>
+  <button class="btn btng" onclick="closeOv('ov-swim')">Annuler</button>
+</div></div>
+
+<!-- ===== MODAL COURS TASK ===== -->
+<div class="overlay" id="ov-task">
+<div class="modal">
+  <div class="mhandle"></div><h2>Nouvelle tâche / cours</h2>
+  <div class="fg"><label>Date</label><input type="date" id="tk-date"></div>
+  <div class="fg"><label>Unité d'enseignement (matière)</label><input type="text" id="tk-ue" placeholder="Ex: Mathématiques, Finance, Anglais..."></div>
+  <div class="fg"><label>Contenu / description</label><textarea id="tk-content" rows="3" placeholder="Ex: Réviser chapitre 4, Exercices p.87-92, Rendu rapport..." style="resize:none;"></textarea></div>
+  <button class="btn btnp" onclick="saveTask()">Ajouter</button>
+  <button class="btn btng" onclick="closeOv('ov-task')">Annuler</button>
+</div></div>
+
+<!-- ===== MODAL LIFESTYLE SCHEDULED TASK ===== -->
+<div class="overlay" id="ov-ls-task">
+<div class="modal">
+  <div class="mhandle"></div><h2>Tâche programmée</h2>
+  <div class="fg"><label>Date d'échéance</label><input type="date" id="lst-date"></div>
+  <div class="fg"><label>Titre de la tâche</label><input type="text" id="lst-title" placeholder="Ex: Médecin, Appel important, Renouveler abonnement..."></div>
+  <div class="fg"><label>Description (optionnel)</label><input type="text" id="lst-desc" placeholder="Détails supplémentaires..."></div>
+  <button class="btn btnp" onclick="saveLsTask()">Programmer</button>
+  <button class="btn btng" onclick="closeOv('ov-ls-task')">Annuler</button>
+</div></div>
+
+<!-- ===== MODAL WEIGHT ===== -->
+<div class="overlay" id="ov-weight">
+<div class="modal">
+  <div class="mhandle"></div><h2>Enregistrer mon poids</h2>
+  <div class="fg"><label>Date (de préférence un lundi)</label><input type="date" id="w-date"></div>
+  <div class="fg"><label>Poids (kg)</label><input type="number" id="w-kg" placeholder="Ex: 76.4" step="0.1"></div>
+  <button class="btn btnp" onclick="saveWeight()">Enregistrer</button>
+  <button class="btn btng" onclick="closeOv('ov-weight')">Annuler</button>
+</div></div>
+
+<script>
+// ====== STATE ======
+let trades = [];
+let habits = [
+  {id:1,name:'Hydratation (2L)',emoji:'💧',status:null},
+  {id:2,name:'Méditation',emoji:'🧘',status:null},
+  {id:3,name:'Lecture 30 min',emoji:'📖',status:null},
+  {id:4,name:'Sommeil 8h',emoji:'😴',status:null},
+];
+// Sessions: template avec exercices
+let sessions = [
+  {id:1,name:'Push 1',exercises:[
+    {name:'Développé couché',group:'Pecs'},
+    {name:'Écarté poulie haute',group:'Pecs'},
+    {name:'Développé militaire',group:'Épaules'},
+    {name:'Élévations latérales',group:'Épaules'},
+    {name:'Triceps corde',group:'Triceps'},
+  ]},
+  {id:2,name:'Pull 1',exercises:[
+    {name:'Tractions',group:'Dos'},
+    {name:'Rowing barre',group:'Dos'},
+    {name:'Face pull',group:'Épaules arrière'},
+    {name:'Curl barre',group:'Biceps'},
+  ]},
+  {id:3,name:'Legs',exercises:[
+    {name:'Squat',group:'Quadriceps'},
+    {name:'Leg press',group:'Quadriceps'},
+    {name:'Fentes',group:'Fessiers'},
+    {name:'Soulevé de terre roumain',group:'Ischio'},
+  ]},
+];
+// weekPlan[dayIdx] = {sessionId, sets:{exIdx:[{kg,reps},...]} }
+let weekPlan = {};
+// sessionHistory[sessionId] = [{date, exercises:[{name,group,sets:[{kg,reps}]}]}]
+let sessionHistory = {};
+// swimSessions = [{id, date, distance, duration, style, note}]
+let swimSessions = [];
+let budgetCats = [];
+// tasks = [{id, date, ue, content, done}]
+let tasks = [];
+// lsTasks = [{id, date, title, desc, done}] — lifestyle scheduled tasks
+let lsTasks = [];
+// bodyWeight = [{id, date, kg}]
+let bodyWeight = [];
+let weightChart = null, reportPnlChart = null, reportWeightChart = null;
+let selectedDay=0, assigningDay=null, editingSessionId=null, exCnt=0;
+let pnlChart=null, currentPage='home';
+const DAYS=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
+// Dynamic date — uses real device date, overridable with arrow nav
+let _todayOverride = null;
+function todayStr(){
+  if(_todayOverride) return _todayOverride;
+  return new Date().toISOString().split('T')[0];
+}
+const TODAY_REF = todayStr(); // snapshot at load for month filters etc.
+
+// ====== NAV ======
+function goTab(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tabitem').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  const ti=document.getElementById('tab-'+name);
+  if(ti) ti.classList.add('active');
+  currentPage=name;
+  document.getElementById('fab').style.display=name==='settings'?'none':'flex';
+  if(name==='finance'){setTimeout(()=>{renderPnlChart();updateTradingTint();},80);}
+  if(name==='sport'){ renderMuscu(); renderSwimStats(); }
+  if(name==='lifestyle') { renderHabits(); renderLsScheduled(); }
+  if(name==='home') renderHome();
+  if(name==='cours') renderTasks();
+  if(name==='finance') renderBudget();
+  if(name==='report') setTimeout(renderReport, 80);
+  if(name==='sport') renderWeightChart();
+}
+function switchSub(page,sub,el){
+  document.querySelectorAll('#page-'+page+' .subpage').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('#page-'+page+' .stab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(page+'-'+sub).classList.add('active');
+  el.classList.add('active');
+  if(page==='finance'&&sub==='trading') setTimeout(renderPnlChart,80);
+  if(page==='finance'&&sub==='gestion') renderBudget();
+  if(page==='sport'&&sub==='swim') renderSwimStats();
+}
+
+// ====== FAB ======
+function openFAB(){
+  if(currentPage==='finance'){
+    const isTrade=document.getElementById('finance-trading').classList.contains('active');
+    if(isTrade) openOv('ov-trade');
+    else openOv('ov-budget');
+  } else if(currentPage==='lifestyle') openOv('ov-habit');
+  else if(currentPage==='sport'){
+    const isSwim=document.getElementById('sport-swim').classList.contains('active');
+    if(isSwim){ resetSwimForm(); openOv('ov-swim'); }
+    else { editingSessionId=null; openNewSessionModal(); }
+  } else if(currentPage==='cours'){ resetTaskForm(); openOv('ov-task'); }
+  else toast('Fonctionnalité à venir !');
+}
+function openOv(id){document.getElementById(id).classList.add('open');}
+function closeOv(id){document.getElementById(id).classList.remove('open');}
+
+// ====== THEME ======
+function toggleTheme(){
+  const html=document.documentElement;
+  const dark=html.getAttribute('data-theme')==='dark';
+  html.setAttribute('data-theme',dark?'light':'dark');
+  const tog=document.getElementById('theme-tog');
+  tog.classList.toggle('on',!dark);
+}
+
+// ====== EMOJI ======
+function setEmoji(key,val){
+  const el=document.getElementById('emo-'+key);
+  if(el) el.textContent=val||'?';
+}
+
+// ====== TRADE ======
+function calcTrade(){
+  const dev=document.getElementById('t-devise').value;
+  const pe=parseFloat(document.getElementById('t-pe').value);
+  const sl=parseFloat(document.getElementById('t-sl').value);
+  const tp=parseFloat(document.getElementById('t-tp').value);
+  if(!pe||!sl||!tp) return;
+  const isJpy=dev.includes('JPY')||dev==='XAU/USD'||dev==='US30'||dev==='NAS100';
+  const pip=isJpy?0.01:0.0001;
+  const psl=Math.abs(Math.round((pe-sl)/pip));
+  const ptp=Math.abs(Math.round((tp-pe)/pip));
+  const rr=psl>0?(ptp/psl).toFixed(2):'—';
+  document.getElementById('c-rr').textContent=rr==='—'?'—':'1:'+rr;
+  document.getElementById('c-psl').textContent=psl+' pips';
+  document.getElementById('c-ptp').textContent=ptp+' pips';
+}
+function saveTrade(){
+  const dev=document.getElementById('t-devise').value;
+  const dir=document.getElementById('t-dir').value;
+  const date=document.getElementById('t-date').value;
+  const time=document.getElementById('t-time').value;
+  const pe=parseFloat(document.getElementById('t-pe').value);
+  const sl=parseFloat(document.getElementById('t-sl').value);
+  const tp=parseFloat(document.getElementById('t-tp').value);
+  if(!pe||!sl||!tp){toast('Remplis PE, SL et TP');return;}
+  const isJpy=dev.includes('JPY')||dev==='XAU/USD'||dev==='US30'||dev==='NAS100';
+  const pip=isJpy?0.01:0.0001;
+  const psl=Math.abs(Math.round((pe-sl)/pip));
+  const ptp=Math.abs(Math.round((tp-pe)/pip));
+  const rr=psl>0?parseFloat((ptp/psl).toFixed(2)):0;
+  const result=document.getElementById('t-result').value;
+  const pnl=parseFloat(document.getElementById('t-pnl').value)||0;
+  const disc=parseInt(document.getElementById('t-disc').value);
+  const note=document.getElementById('t-note').value;
+  trades.unshift({id:Date.now(),dev,dir,date,time,pe,sl,tp,psl,ptp,rr,result,pnl,disc,note});
+  closeOv('ov-trade'); resetTradeForm();
+  renderTrades(); renderPnlChart(); updateTradingTint(); renderHome();
+  saveAll();
+  toast('Trade enregistré ✓');
+}
+function resetTradeForm(){
+  ['t-pe','t-sl','t-tp','t-pnl','t-note'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('t-disc').value=7;
+  document.getElementById('disc-num').textContent='7';
+  document.getElementById('t-result').value='';
+  document.getElementById('c-rr').textContent='—';
+  document.getElementById('c-psl').textContent='—';
+  document.getElementById('c-ptp').textContent='—';
+  document.getElementById('t-date').value=todayStr();
+  document.getElementById('t-time').value='09:00';
+}
+function renderTrades(){
+  const el=document.getElementById('trades-list');
+  if(!trades.length){el.innerHTML='<div class="empty"><i class="ti ti-chart-candle"></i>Appuie sur + pour logger ton premier trade</div>';updateTradeStats();return;}
+  el.innerHTML=trades.map(t=>`
+    <div class="traderow">
+      <div class="tradedir ${t.dir==='long'?'td-buy':'td-sell'}">
+        <i class="ti ti-arrow-${t.dir==='long'?'up':'down'}-right" style="font-size:20px;"></i>
+      </div>
+      <div class="trinfo">
+        <div class="trpair">${t.dev} · ${t.dir==='long'?'Long':'Short'}</div>
+        <div class="trmeta">PE ${t.pe} · SL ${t.sl} · TP ${t.tp}</div>
+        <div class="trmeta">RR 1:${t.rr} · Disc. ${t.disc}/10</div>
+      </div>
+      <div class="trright">
+        <div class="trpips ${t.result==='win'?'pos':t.result==='loss'?'neg':''}">${t.result==='win'?'+'+t.ptp+'p':t.result==='loss'?'-'+t.psl+'p':'~'+t.ptp+'p'}</div>
+        <div style="font-size:11px;color:var(--muted);">${t.result==='win'?'Win ✓':t.result==='loss'?'Loss ✗':'En cours'}</div>
+        ${t.pnl?`<div class="trpips ${t.pnl>=0?'pos':'neg'}" style="font-size:13px;">${t.pnl>=0?'+':''}${t.pnl}$</div>`:''}
+      </div>
+    </div>`).join('');
+  updateTradeStats();
+}
+function updateTradeStats(){
+  const done=trades.filter(t=>t.result);
+  const wins=trades.filter(t=>t.result==='win').length;
+  const losses=trades.filter(t=>t.result==='loss').length;
+  const total=trades.reduce((a,t)=>a+t.pnl,0);
+  const wr=done.length?Math.round(wins/done.length*100)+'%':'—';
+  const avgRR=done.length?'1:'+(done.reduce((a,t)=>a+t.rr,0)/done.length).toFixed(2):'—';
+  const avgD=trades.length?(trades.reduce((a,t)=>a+t.disc,0)/trades.length).toFixed(1)+'/10':'—';
+  document.getElementById('pnl-big').textContent=(total>=0?'+':'')+total.toFixed(0)+' $';
+  document.getElementById('pnl-big').className='pnlbig '+(total>=0?'pos':'neg');
+  document.getElementById('st-wins').textContent=wins;
+  document.getElementById('st-losses').textContent=losses;
+  document.getElementById('st-wr').textContent=wr;
+  document.getElementById('st-rr').textContent=avgRR;
+  document.getElementById('st-disc').textContent=avgD;
+  // Home
+  const hpnl=document.getElementById('hc-pnl');
+  hpnl.textContent=(total>=0?'+':'')+total.toFixed(0)+' $';
+  hpnl.className='hcval '+(total>=0?'pos':'neg');
+}
+function updateTradingTint(){
+  const pf=document.getElementById('page-finance');
+  const total=trades.reduce((a,t)=>a+t.pnl,0);
+  pf.className='page active '+(total>=0?'tint-trade-pos':'tint-trade-neg');
+}
+function renderPnlChart(){
+  const canvas=document.getElementById('pnlChart'); if(!canvas) return;
+  const sorted=[...trades].filter(t=>t.result).sort((a,b)=>new Date(a.date+' '+a.time)-new Date(b.date+' '+b.time));
+  let cum=0, data=[0];
+  sorted.forEach(t=>{cum+=t.pnl; data.push(parseFloat(cum.toFixed(2)));});
+  const isPos=cum>=0, color=isPos?'#2eb872':'#e05252';
+  if(pnlChart){pnlChart.destroy();pnlChart=null;}
+  pnlChart=new Chart(canvas,{
+    type:'line',
+    data:{labels:data.map((_,i)=>i),datasets:[{data,borderColor:color,backgroundColor:isPos?'rgba(46,184,114,.07)':'rgba(224,82,82,.07)',fill:true,tension:.45,pointRadius:data.length>6?2:4,borderWidth:2.5}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{x:{display:false},y:{grid:{color:'rgba(128,128,128,0.07)'},ticks:{font:{size:10},color:color,callback:v=>(v>=0?'+':'')+v+'$'}}}}
+  });
+}
+
+// ====== SWIM ======
+function calcLaps(){
+  const d=parseInt(document.getElementById('sw-dist-in').value)||0;
+  const laps=Math.round(d/50);
+  document.getElementById('sw-laps-calc').textContent=laps||'—';
+  document.getElementById('sw-dist-calc').textContent=d?d+' m':'—';
+}
+function resetSwimForm(){
+  document.getElementById('sw-dist-in').value='';
+  document.getElementById('sw-dur').value='';
+  document.getElementById('sw-note').value='';
+  document.getElementById('sw-laps-calc').textContent='—';
+  document.getElementById('sw-dist-calc').textContent='—';
+  document.getElementById('sw-date').value=todayStr();
+}
+function saveSwimSession(){
+  const dist=parseInt(document.getElementById('sw-dist-in').value)||0;
+  if(!dist){toast('Saisis la distance');return;}
+  const date=document.getElementById('sw-date').value;
+  const dur=document.getElementById('sw-dur').value.trim()||'—';
+  const style=document.getElementById('sw-style').value;
+  const note=document.getElementById('sw-note').value.trim();
+  swimSessions.unshift({id:Date.now(),date,distance:dist,duration:dur,style,note});
+  closeOv('ov-swim');
+  renderSwimStats(); saveAll();
+  toast('Séance natation enregistrée ✓');
+}
+function delSwimSession(id){
+  swimSessions=swimSessions.filter(s=>s.id!==id);
+  renderSwimStats(); saveAll();
+}
+function renderSwimStats(){
+  const nowRef=new Date(todayStr()+'T12:00:00');
+  const thisMonth=swimSessions.filter(s=>{const d=new Date(s.date+'T12:00:00');return d.getFullYear()===nowRef.getFullYear()&&d.getMonth()===nowRef.getMonth();});
+  const tot=thisMonth.reduce((a,s)=>a+s.distance,0);
+  document.getElementById('sw-dist').innerHTML=(tot?tot.toLocaleString():'0')+'<span class="sunit"> m</span>';
+  document.getElementById('sw-sess').textContent=thisMonth.length;
+  document.getElementById('sw-avg').innerHTML=(thisMonth.length?Math.round(tot/thisMonth.length).toLocaleString():'0')+'<span class="sunit"> m</span>';
+  const sl=document.getElementById('swim-sessions-list');
+  if(!swimSessions.length){
+    sl.innerHTML='<div class="empty"><i class="ti ti-swimming"></i>Appuie sur + pour ajouter une séance</div>';
+    return;
+  }
+  sl.innerHTML=swimSessions.map(s=>{
+    const laps=Math.round(s.distance/50);
+    return `<div class="card" style="padding:14px;margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <span style="font-weight:800;">${formatDate(s.date)}</span>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="color:var(--muted);font-size:13px;">${s.duration}</span>
+          <button onclick="delSwimSession(${s.id})" style="background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:16px;padding:2px;"><i class="ti ti-trash"></i></button>
+        </div>
+      </div>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;">
+        <div style="font-size:12px;color:var(--muted);">Distance<br><span style="font-weight:800;color:#38bdf8;font-size:16px;">${s.distance.toLocaleString()} m</span></div>
+        <div style="font-size:12px;color:var(--muted);">Laps<br><span style="font-weight:800;color:var(--text);font-size:16px;">${laps}</span></div>
+        <div style="font-size:12px;color:var(--muted);">Style<br><span style="font-weight:800;color:var(--text);font-size:16px;">${s.style}</span></div>
+        ${s.note?`<div style="font-size:12px;color:var(--muted);flex:1;">Note<br><span style="color:var(--text);font-size:13px;">${s.note}</span></div>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+function formatDate(d){
+  const days=['Dim.','Lun.','Mar.','Mer.','Jeu.','Ven.','Sam.'];
+  const months=['jan','fév','mars','avr','mai','juin','juil','août','sep','oct','nov','déc'];
+  const dt=new Date(d); return days[dt.getDay()]+' '+dt.getDate()+' '+months[dt.getMonth()];
+}
+
+// ====== MUSCU ======
+function renderMuscu(){ renderWeekGrid(); renderDayContent(); renderSessionsList(); }
+function getSession(id){ return sessions.find(s=>s.id===id); }
+function renderWeekGrid(){
+  document.getElementById('week-grid').innerHTML=DAYS.map((d,i)=>{
+    const p=weekPlan[i], active=selectedDay===i;
+    const sname=p?getSession(p.sessionId)?.name||'?':'—';
+    return `<div class="wday ${active?'active':''} ${p&&!active?'has':''}" onclick="selectDay(${i})">
+      <div class="wdname">${d}</div>
+      <div class="wdsess">${sname}</div>
+      ${p&&!active?'<div class="wdot"></div>':''}
+    </div>`;
+  }).join('');
+}
+function selectDay(i){
+  selectedDay=i;
+  if(weekPlan[i]){renderWeekGrid();renderDayContent();}
+  else{assigningDay=i;openAssignModal();}
+}
+function openAssignModal(){
+  document.getElementById('assign-title').textContent='Séance — '+DAYS[assigningDay];
+  document.getElementById('assign-list').innerHTML=sessions.length
+    ?sessions.map(s=>`<button class="btn btng" style="margin-bottom:8px;text-align:left;" onclick="assignDay(${s.id})">${s.name} · ${s.exercises.length} exos</button>`).join('')
+    :'<p style="color:var(--muted);font-size:13px;margin-bottom:12px;">Crée d\'abord une séance type (bouton +).</p>';
+  openOv('ov-assign');
+}
+function assignDay(sessionId){
+  if(sessionId===null){weekPlan[assigningDay]=null;}
+  else{
+    const s=getSession(sessionId); if(!s) return;
+    // Keep existing sets if same session, else fresh init
+    const existing=weekPlan[assigningDay];
+    if(!existing||existing.sessionId!==sessionId){
+      const sets={};
+      s.exercises.forEach((_,i)=>{sets[i]=[{kg:'',reps:''}];});
+      weekPlan[assigningDay]={sessionId,sets};
+    }
+  }
+  closeOv('ov-assign'); renderMuscu(); updateTodayMuscu(); saveAll();
+}
+function updateTodayMuscu(){
+  const todayIdx=(new Date(todayStr()+'T12:00:00').getDay()+6)%7;
+  const p=weekPlan[todayIdx];
+  document.getElementById('hc-muscu').textContent=p?getSession(p.sessionId)?.name||'—':'—';
+}
+function renderDayContent(){
+  const cont=document.getElementById('day-content');
+  const plan=weekPlan[selectedDay];
+  if(!plan){cont.innerHTML=`<div class="empty" style="padding:20px 0;"><i class="ti ti-moon"></i>Repos — clique pour assigner</div>`;return;}
+  const sess=getSession(plan.sessionId); if(!sess){cont.innerHTML='';return;}
+  cont.innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <div style="font-size:16px;font-weight:800;">${DAYS[selectedDay]} — ${sess.name}</div>
+      <button onclick="clearDay()" style="background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:13px;">Effacer</button>
+    </div>
+    ${sess.exercises.map((ex,ei)=>{
+      const sets=plan.sets[ei]||[{kg:'',reps:''}];
+      return `<div class="exblock">
+        <div class="exhead"><span class="exname">${ex.name}</span><span class="exgrp">${ex.group}</span></div>
+        <div class="setscol" id="sc-${ei}">${sets.map((s,si)=>setRowHTML(ei,si,s)).join('')}</div>
+        <button class="addsetbtn" onclick="addSet(${ei})"><i class="ti ti-plus"></i> Série</button>
+      </div>`;
+    }).join('')}
+    <button class="btn btnp" style="margin-top:8px;" onclick="saveWorkout()">💾 Enregistrer la séance</button>`;
+}
+function setRowHTML(ei,si,s){
+  return `<div class="setrow" id="sr-${ei}-${si}">
+    <div class="setbadge">${si+1}</div>
+    <input class="setin" type="number" placeholder="kg" value="${s.kg||''}" onchange="updateSet(${ei},${si},'kg',this.value)">
+    <input class="setin" type="number" placeholder="reps" value="${s.reps||''}" onchange="updateSet(${ei},${si},'reps',this.value)">
+    <button class="setdel" onclick="removeSet(${ei},${si})"><i class="ti ti-x" style="font-size:14px;color:var(--muted);"></i></button>
+  </div>`;
+}
+function updateSet(ei,si,field,val){
+  const p=weekPlan[selectedDay]; if(!p||!p.sets[ei]) return;
+  p.sets[ei][si][field]=val;
+  saveAll();
+}
+function addSet(ei){
+  const p=weekPlan[selectedDay]; if(!p) return;
+  if(!p.sets[ei]) p.sets[ei]=[];
+  p.sets[ei].push({kg:'',reps:''});
+  renderDayContent();
+}
+function removeSet(ei,si){
+  const p=weekPlan[selectedDay]; if(!p||!p.sets[ei]) return;
+  if(p.sets[ei].length>1){p.sets[ei].splice(si,1);renderDayContent();}
+}
+function clearDay(){weekPlan[selectedDay]=null;renderMuscu();saveAll();}
+
+function saveWorkout(){
+  const p=weekPlan[selectedDay]; if(!p) return;
+  const sess=getSession(p.sessionId); if(!sess) return;
+  const record={
+    date: todayStr(),
+    day:DAYS[selectedDay],
+    exercises:sess.exercises.map((ex,ei)=>({
+      name:ex.name,group:ex.group,
+      sets:(p.sets[ei]||[]).map(s=>({kg:parseFloat(s.kg)||0,reps:parseInt(s.reps)||0})).filter(s=>s.kg||s.reps)
+    }))
+  };
+  if(!sessionHistory[p.sessionId]) sessionHistory[p.sessionId]=[];
+  sessionHistory[p.sessionId].unshift(record);
+  renderMuscuHomeProgress();
+  saveAll();
+  toast('Séance enregistrée ✓');
+}
+function renderSessionsList(){
+  const el=document.getElementById('sessions-list');
+  if(!sessions.length){el.innerHTML='<div class="empty">Appuie sur + pour créer une séance</div>';return;}
+  el.innerHTML=sessions.map(s=>`
+    <div class="sesscard">
+      <div class="sesshead" onclick="editSession(${s.id})">
+        <span class="sessname">${s.name}</span>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="sesscount">${s.exercises.length} exos</span>
+          <button onclick="event.stopPropagation();delSession(${s.id})" style="background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:16px;padding:2px;"><i class="ti ti-trash"></i></button>
+        </div>
+      </div>
+      <div class="exchips" onclick="editSession(${s.id})">${s.exercises.map(e=>`<span class="exchip">${e.name}</span>`).join('')}</div>
+    </div>`).join('');
+}
+function delSession(id){
+  sessions=sessions.filter(s=>s.id!==id);
+  // Remove from weekPlan too
+  Object.keys(weekPlan).forEach(day=>{if(weekPlan[day]&&weekPlan[day].sessionId===id) weekPlan[day]=null;});
+  renderMuscu(); saveAll();
+  toast('Séance supprimée');
+}
+function openNewSessionModal(){
+  document.getElementById('msess-title').textContent='Nouvelle séance type';
+  document.getElementById('ms-name').value='';
+  document.getElementById('ms-exlist').innerHTML='';
+  exCnt=0; addExModal(); addExModal(); addExModal();
+  openOv('ov-session');
+}
+function editSession(id){
+  const s=sessions.find(s=>s.id===id); if(!s) return;
+  editingSessionId=id;
+  document.getElementById('msess-title').textContent='Modifier : '+s.name;
+  document.getElementById('ms-name').value=s.name;
+  document.getElementById('ms-exlist').innerHTML='';
+  exCnt=0;
+  s.exercises.forEach(ex=>addExModal(ex.name,ex.group));
+  openOv('ov-session');
+}
+function addExModal(name='',group=''){
+  exCnt++;
+  const div=document.createElement('div');
+  div.className='frow'; div.style.marginBottom='8px';
+  div.innerHTML=`<input type="text" placeholder="Exercice" value="${name}"><input type="text" placeholder="Groupe musculaire" value="${group}">`;
+  document.getElementById('ms-exlist').appendChild(div);
+}
+function saveSession(){
+  const name=document.getElementById('ms-name').value.trim();
+  if(!name){toast('Nomme la séance');return;}
+  const rows=document.getElementById('ms-exlist').querySelectorAll('.frow');
+  const exs=[];
+  rows.forEach(r=>{
+    const ins=r.querySelectorAll('input');
+    const n=ins[0].value.trim(),g=ins[1].value.trim();
+    if(n) exs.push({name:n,group:g||'Général'});
+  });
+  if(!exs.length){toast('Ajoute au moins un exercice');return;}
+  if(editingSessionId){
+    const idx=sessions.findIndex(s=>s.id===editingSessionId);
+    if(idx>=0){
+      sessions[idx]={...sessions[idx],name,exercises:exs};
+      // Repair weekPlan sets if session modified
+      Object.keys(weekPlan).forEach(day=>{
+        const p=weekPlan[day];
+        if(p&&p.sessionId===editingSessionId){
+          const ns={};
+          exs.forEach((_,i)=>{ns[i]=p.sets[i]||[{kg:'',reps:''}];});
+          weekPlan[day].sets=ns;
+        }
+      });
+    }
+    editingSessionId=null;
+  } else {
+    sessions.push({id:Date.now(),name,exercises:exs});
+  }
+  closeOv('ov-session'); renderMuscu();
+  saveAll();
+  toast('Séance sauvegardée ✓');
+}
+
+// ====== MUSCU HOME PROGRESS ======
+function renderMuscuHomeProgress(){
+  const el=document.getElementById('home-muscu-prog');
+  const allRec=Object.values(sessionHistory).flat();
+  if(!allRec.length){el.innerHTML='<div class="empty"><i class="ti ti-barbell"></i>Lance ta première séance pour voir ta progression</div>';return;}
+  // Group by exercise, track avg kg over sessions
+  const exMap={};
+  [...allRec].sort((a,b)=>new Date(a.date)-new Date(b.date)).forEach(rec=>{
+    rec.exercises.forEach(ex=>{
+      const maxKg=ex.sets.length?Math.max(...ex.sets.map(s=>s.kg||0)):0;
+      if(maxKg>0){
+        if(!exMap[ex.name]) exMap[ex.name]=[];
+        exMap[ex.name].push(maxKg);
+      }
+    });
+  });
+  const names=Object.keys(exMap).slice(0,4);
+  if(!names.length){el.innerHTML='<div class="empty"><i class="ti ti-barbell"></i>Remplis tes séances pour voir la progression</div>';return;}
+  el.innerHTML='<div style="padding:4px 0;">'+names.map(n=>{
+    const pts=exMap[n], first=pts[0], last=pts[pts.length-1], diff=+(last-first).toFixed(1);
+    const pct=first>0?Math.min(100,Math.round(last/first*100)):100;
+    return `<div class="mhprow">
+      <div class="mhpname">${n}</div>
+      <div class="mhpbar"><div class="mhpfill" style="width:${pct}%;background:${diff>=0?'var(--green)':'var(--red)'}"></div></div>
+      <div class="mhpdiff" style="color:${diff>=0?'var(--green)':'var(--red)'};">${diff>=0?'+':''}${diff} kg</div>
+    </div>`;
+  }).join('')+'</div>';
+}
+
+// ====== HABITS ======
+function renderHabits(){
+  const el=document.getElementById('habits-list');
+  if(!habits.length){el.innerHTML='<div class="empty">Appuie sur + pour ajouter une habitude</div>';updateLsScore();return;}
+  el.innerHTML=habits.map(h=>`
+    <div class="hrow">
+      <div class="hemi">${h.emoji||'⭕'}</div>
+      <div class="hname">${h.name}</div>
+      <div style="display:flex;gap:8px;">
+        <button class="hbtn ${h.status===true?'y':''}" onclick="setHabit(${h.id},true)"><i class="ti ti-check" style="font-size:15px;"></i></button>
+        <button class="hbtn ${h.status===false?'n':''}" onclick="setHabit(${h.id},false)"><i class="ti ti-x" style="font-size:15px;"></i></button>
+      </div>
+      <button class="hdel" onclick="delHabit(${h.id})"><i class="ti ti-trash" style="font-size:14px;"></i></button>
+    </div>`).join('');
+  updateLsScore();
+}
+function setHabit(id,val){
+  const h=habits.find(h=>h.id===id); if(!h) return;
+  h.status=h.status===val?null:val;
+  renderHabits(); renderHome(); saveAll();
+}
+function delHabit(id){habits=habits.filter(h=>h.id!==id);renderHabits();renderHome();saveAll();}
+function saveHabit(){
+  const name=document.getElementById('h-name').value.trim();
+  if(!name){toast('Saisis un nom');return;}
+  const emoji=document.getElementById('h-emoji').value||'⭕';
+  habits.push({id:Date.now(),name,emoji,status:null});
+  document.getElementById('h-name').value='';document.getElementById('h-emoji').value='';
+  closeOv('ov-habit'); renderHabits(); renderHome();
+  saveAll();
+  toast('Habitude ajoutée ✓');
+}
+function updateLsScore(){
+  const done=habits.filter(h=>h.status===true).length, tot=habits.length;
+  document.getElementById('ls-done').textContent=done;
+  document.getElementById('ls-total').textContent=tot;
+  document.getElementById('ls-bar').style.width=(tot?Math.round(done/tot*100):0)+'%';
+}
+
+// ====== BUDGET ======
+let pieChart = null;
+const PIE_COLORS = ['#1a8cff','#2eb872','#f5a623','#e05252','#c084fc','#38bdf8','#fb7185','#34d399','#fbbf24','#a78bfa'];
+function renderBudget(){
+  const el=document.getElementById('budget-wrap');
+  const totalSpent=budgetCats.reduce((a,c)=>a+c.spent,0);
+  const totalMax=budgetCats.reduce((a,c)=>a+c.max,0);
+  const now=new Date();
+  const months=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+  const gm=document.getElementById('gest-month'); if(gm) gm.textContent=months[now.getMonth()]+' '+now.getFullYear();
+  const gs=document.getElementById('gest-solde'); if(gs) gs.textContent=(totalMax-totalSpent).toLocaleString()+' €';
+  const gi=document.getElementById('gest-in'); if(gi) gi.textContent=totalMax.toLocaleString()+' €';
+  const go=document.getElementById('gest-out'); if(go) go.textContent=totalSpent.toLocaleString()+' €';
+
+  // Pie chart
+  setTimeout(()=>{
+    const canvas=document.getElementById('pieChart');
+    if(canvas&&budgetCats.length){
+      if(pieChart){pieChart.destroy();pieChart=null;}
+      const spentCats=budgetCats.filter(c=>c.spent>0);
+      if(spentCats.length){
+        pieChart=new Chart(canvas,{
+          type:'doughnut',
+          data:{
+            labels:spentCats.map(c=>c.name),
+            datasets:[{data:spentCats.map(c=>c.spent),backgroundColor:PIE_COLORS.slice(0,spentCats.length),borderWidth:0,hoverOffset:4}]
+          },
+          options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.label+': '+ctx.parsed+'€'}}}}
+        });
+        const legend=document.getElementById('pie-legend');
+        if(legend) legend.innerHTML=spentCats.map((c,i)=>`
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;">
+            <div style="width:10px;height:10px;border-radius:50%;background:${PIE_COLORS[i]};flex-shrink:0;"></div>
+            <span style="font-size:11px;color:var(--muted);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${c.name}</span>
+            <span style="font-size:11px;font-weight:700;color:var(--text);">${Math.round(c.spent/totalSpent*100)}%</span>
+          </div>`).join('');
+      } else {
+        const legend=document.getElementById('pie-legend');
+        if(legend) legend.innerHTML='<div style="color:var(--muted);font-size:12px;">Aucune dépense</div>';
+      }
+    }
+  },80);
+
+  if(!budgetCats.length){
+    el.innerHTML=`<div class="empty" style="padding:16px 0;"><i class="ti ti-wallet"></i>Aucune catégorie</div><button class="btn btng" style="margin-top:6px;" onclick="openOv('ov-budget')"><i class="ti ti-plus"></i> Ajouter une catégorie</button>`;
+    return;
+  }
+  el.innerHTML=budgetCats.map((c,i)=>{
+    const pct=c.max>0?Math.min(100,Math.round(c.spent/c.max*100)):0;
+    const cls=pct>=100?'bover':pct>=80?'bwarn':'bok';
+    return `<div class="bcat">
+      <div class="bcath">
+        <div style="display:flex;align-items:center;gap:6px;">
+          <div style="width:8px;height:8px;border-radius:50%;background:${PIE_COLORS[i%PIE_COLORS.length]};flex-shrink:0;"></div>
+          <span class="bcatn">${c.name}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span class="bcatamt">${c.spent.toLocaleString()} / ${c.max.toLocaleString()} €</span>
+          <button class="bcatdel" onclick="delBudget(${c.id})"><i class="ti ti-trash" style="font-size:13px;"></i></button>
+        </div>
+      </div>
+      <div class="bbarw"><div class="bbar ${cls}" style="width:${pct}%;"></div></div>
+    </div>`;
+  }).join('')+`<button class="btn btng" style="margin-top:8px;" onclick="openOv('ov-budget')"><i class="ti ti-plus"></i> Ajouter une catégorie</button>`;
+}
+function delBudget(id){budgetCats=budgetCats.filter(c=>c.id!==id);renderBudget();saveAll();}
+function saveBudget(){
+  const name=document.getElementById('bc-name').value.trim();
+  if(!name){toast('Nomme la catégorie');return;}
+  const spent=parseFloat(document.getElementById('bc-spent').value)||0;
+  const max=parseFloat(document.getElementById('bc-max').value)||0;
+  budgetCats.push({id:Date.now(),name,spent,max});
+  ['bc-name','bc-spent','bc-max'].forEach(id=>document.getElementById(id).value='');
+  closeOv('ov-budget'); renderBudget(); saveAll();
+  toast('Catégorie ajoutée ✓');
+}
+
+// ====== TASKS / COURS ======
+function resetTaskForm(){
+  document.getElementById('tk-date').value=todayStr();
+  document.getElementById('tk-ue').value='';
+  document.getElementById('tk-content').value='';
+}
+function saveTask(){
+  const date=document.getElementById('tk-date').value;
+  const ue=document.getElementById('tk-ue').value.trim();
+  const content=document.getElementById('tk-content').value.trim();
+  if(!ue){toast('Saisis la matière');return;}
+  tasks.push({id:Date.now(),date,ue,content,done:false});
+  tasks.sort((a,b)=>new Date(a.date)-new Date(b.date));
+  closeOv('ov-task'); renderTasks(); updateCours(); saveAll();
+  toast('Tâche ajoutée ✓');
+}
+function toggleTask(id){
+  const t=tasks.find(t=>t.id===id);
+  if(t){t.done=!t.done;renderTasks();updateCours();saveAll();}
+}
+function delTask(id){
+  tasks=tasks.filter(t=>t.id!==id);
+  renderTasks(); updateCours(); saveAll();
+}
+function renderTasks(){
+  const container=document.getElementById('tasks-container');
+  if(!tasks.length){
+    container.innerHTML='<div class="empty" style="padding:40px 20px;"><i class="ti ti-calendar"></i>Aucune tâche — appuie sur + pour en ajouter</div>';
+    return;
+  }
+  // Group by date
+  const groups={};
+  tasks.forEach(t=>{
+    if(!groups[t.date]) groups[t.date]=[];
+    groups[t.date].push(t);
+  });
+  const months=['jan','fév','mars','avr','mai','juin','juil','août','sep','oct','nov','déc'];
+  const dayNames=['Dim.','Lun.','Mar.','Mer.','Jeu.','Ven.','Sam.'];
+  container.innerHTML=Object.keys(groups).sort().map(date=>{
+    const dt=new Date(date+'T12:00:00');
+    const label=dayNames[dt.getDay()]+' '+dt.getDate()+' '+months[dt.getMonth()];
+    const items=groups[date];
+    const doneCount=items.filter(t=>t.done).length;
+    return `<div class="card" style="margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <span style="font-size:15px;font-weight:800;">${label}</span>
+        <span style="font-size:11px;color:var(--muted);background:var(--card2);padding:2px 8px;border-radius:8px;">${doneCount}/${items.length}</span>
+      </div>
+      ${items.map(t=>`
+        <div class="taskrow">
+          <div class="tchk ${t.done?'done':''}" onclick="toggleTask(${t.id})">${t.done?'<i class="ti ti-check" style="font-size:11px;color:#fff;"></i>':''}</div>
+          <div style="flex:1;min-width:0;" onclick="toggleTask(${t.id})">
+            <div class="ttxt ${t.done?'done':''}" style="font-weight:700;">${t.ue}</div>
+            ${t.content?`<div style="font-size:12px;color:var(--muted);margin-top:2px;${t.done?'text-decoration:line-through;':''}">${t.content}</div>`:''}
+          </div>
+          <button onclick="delTask(${t.id})" style="background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:16px;padding:4px;flex-shrink:0;"><i class="ti ti-trash"></i></button>
+        </div>`).join('')}
+    </div>`;
+  }).join('');
+}
+function updateCours(){
+  const rem=tasks.filter(t=>!t.done).length;
+  document.getElementById('hc-cours').textContent=rem+' tâche'+(rem>1?'s':'');
+}
+
+// ====== HOME ======
+function renderHome(){
+  updateTodayMuscu(); updateTradeStats(); updateLsScore(); updateCours();
+  // habits card
+  const done=habits.filter(h=>h.status===true).length;
+  document.getElementById('hc-habits').textContent=done+'/'+habits.length;
+  // last 2 trades
+  const ht=document.getElementById('home-trades');
+  if(!trades.length){ht.innerHTML='<div class="empty" style="padding:16px 0;"><i class="ti ti-chart-candle"></i>Aucun trade</div>';return;}
+  ht.innerHTML=trades.slice(0,2).map(t=>`
+    <div class="traderow">
+      <div class="tradedir ${t.dir==='long'?'td-buy':'td-sell'}">
+        <i class="ti ti-arrow-${t.dir==='long'?'up':'down'}-right" style="font-size:18px;"></i>
+      </div>
+      <div class="trinfo">
+        <div class="trpair">${t.dev} · ${t.dir==='long'?'Long':'Short'}</div>
+        <div class="trmeta">${t.result==='win'?'Win ✓':t.result==='loss'?'Loss ✗':'En cours'} · Disc ${t.disc}/10</div>
+      </div>
+      <div class="trright">
+        <div class="trpips ${t.pnl>=0?'pos':'neg'}">${t.pnl>=0?'+':''}${t.pnl}$</div>
+      </div>
+    </div>`).join('');
+}
+
+// ====== LIFESTYLE SCHEDULED TASKS ======
+function saveLsTask(){
+  const date=document.getElementById('lst-date').value;
+  const title=document.getElementById('lst-title').value.trim();
+  const desc=document.getElementById('lst-desc').value.trim();
+  if(!title){toast('Saisis un titre');return;}
+  lsTasks.push({id:Date.now(),date,title,desc,done:false});
+  lsTasks.sort((a,b)=>new Date(a.date)-new Date(b.date));
+  ['lst-date','lst-title','lst-desc'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('lst-date').value=todayStr();
+  closeOv('ov-ls-task');
+  renderLsScheduled(); saveAll();
+  toast('Tâche programmée ✓');
+}
+function toggleLsTask(id){
+  const t=lsTasks.find(t=>t.id===id); if(!t) return;
+  t.done=!t.done;
+  renderLsScheduled(); saveAll();
+}
+function delLsTask(id){
+  lsTasks=lsTasks.filter(t=>t.id!==id);
+  renderLsScheduled(); saveAll();
+}
+function renderLsScheduled(){
+  const today=todayStr();
+  const months=['jan','fév','mars','avr','mai','juin','juil','août','sep','oct','nov','déc'];
+  const dayNames=['Dim.','Lun.','Mar.','Mer.','Jeu.','Ven.','Sam.'];
+
+  // Tasks due today — shown at top
+  const todayTasks=lsTasks.filter(t=>t.date===today);
+  const todayEl=document.getElementById('ls-scheduled-today');
+  if(todayTasks.length){
+    todayEl.innerHTML=`<div class="card" style="margin-bottom:12px;border:.5px solid rgba(192,132,252,.4);">
+      <div style="font-size:13px;font-weight:700;color:var(--purple);margin-bottom:10px;">📅 Tâches du jour</div>
+      ${todayTasks.map(t=>`
+        <div class="taskrow">
+          <div class="tchk ${t.done?'done':''}" onclick="toggleLsTask(${t.id})">${t.done?'<i class="ti ti-check" style="font-size:11px;color:#fff;"></i>':''}</div>
+          <div style="flex:1;" onclick="toggleLsTask(${t.id})">
+            <div class="ttxt ${t.done?'done':''}" style="font-weight:700;">${t.title}</div>
+            ${t.desc?`<div style="font-size:12px;color:var(--muted);">${t.desc}</div>`:''}
+          </div>
+          <button onclick="delLsTask(${t.id})" style="background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:16px;padding:4px;"><i class="ti ti-trash"></i></button>
+        </div>`).join('')}
+    </div>`;
+  } else { todayEl.innerHTML=''; }
+
+  // All scheduled tasks grouped by date
+  const allEl=document.getElementById('ls-scheduled-all');
+  const future=lsTasks.filter(t=>t.date>=today&&t.date!==today);
+  const past=lsTasks.filter(t=>t.date<today);
+  const all=[...future,...past];
+  if(!all.length){ allEl.innerHTML='<div style="color:var(--muted);font-size:13px;padding:8px 0 16px;">Aucune tâche programmée</div>'; return; }
+  const groups={};
+  all.forEach(t=>{ if(!groups[t.date]) groups[t.date]=[]; groups[t.date].push(t); });
+  allEl.innerHTML=Object.keys(groups).sort().map(date=>{
+    const dt=new Date(date+'T12:00:00');
+    const label=dayNames[dt.getDay()]+' '+dt.getDate()+' '+months[dt.getMonth()]+' '+dt.getFullYear();
+    const isPast=date<today;
+    return `<div class="card" style="margin-bottom:8px;${isPast?'opacity:.6;':''}">
+      <div style="font-size:12px;font-weight:700;color:${isPast?'var(--red)':'var(--muted)'};margin-bottom:8px;">${label}${isPast?' · Passé':''}</div>
+      ${groups[date].map(t=>`
+        <div class="taskrow">
+          <div class="tchk ${t.done?'done':''}" onclick="toggleLsTask(${t.id})">${t.done?'<i class="ti ti-check" style="font-size:11px;color:#fff;"></i>':''}</div>
+          <div style="flex:1;" onclick="toggleLsTask(${t.id})">
+            <div class="ttxt ${t.done?'done':''}" style="font-weight:700;">${t.title}</div>
+            ${t.desc?`<div style="font-size:12px;color:var(--muted);">${t.desc}</div>`:''}
+          </div>
+          <button onclick="delLsTask(${t.id})" style="background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:16px;padding:4px;"><i class="ti ti-trash"></i></button>
+        </div>`).join('')}
+    </div>`;
+  }).join('');
+}
+
+// ====== BODYWEIGHT ======
+function openWeightModal(){
+  document.getElementById('w-date').value=todayStr();
+  document.getElementById('w-kg').value='';
+  openOv('ov-weight');
+}
+function saveWeight(){
+  const date=document.getElementById('w-date').value;
+  const kg=parseFloat(document.getElementById('w-kg').value);
+  if(!kg){toast('Saisis ton poids');return;}
+  // Replace if same date
+  bodyWeight=bodyWeight.filter(w=>w.date!==date);
+  bodyWeight.push({id:Date.now(),date,kg});
+  bodyWeight.sort((a,b)=>new Date(a.date)-new Date(b.date));
+  closeOv('ov-weight');
+  renderWeightChart(); saveAll();
+  toast('Poids enregistré ✓');
+}
+function renderWeightChart(){
+  const el=document.getElementById('muscu-current-weight');
+  const diffEl=document.getElementById('muscu-weight-diff');
+  const canvas=document.getElementById('weightChart');
+  if(!bodyWeight.length){
+    if(el) el.textContent='— kg';
+    if(diffEl){ diffEl.textContent='—'; diffEl.style.color='var(--muted)'; }
+    return;
+  }
+  const last=bodyWeight[bodyWeight.length-1];
+  const first=bodyWeight[0];
+  const diff=+(last.kg-first.kg).toFixed(1);
+  if(el) el.textContent=last.kg+' kg';
+  if(diffEl){
+    diffEl.textContent=(diff>=0?'+':'')+diff+' kg';
+    diffEl.style.color=diff<=0?'var(--green)':'var(--red)';
+  }
+  if(!canvas) return;
+  if(weightChart){weightChart.destroy();weightChart=null;}
+  weightChart=new Chart(canvas,{
+    type:'line',
+    data:{
+      labels:bodyWeight.map(w=>{const d=new Date(w.date+'T12:00:00');return d.getDate()+'/'+(d.getMonth()+1);}),
+      datasets:[{
+        data:bodyWeight.map(w=>w.kg),
+        borderColor:'#aaa',backgroundColor:'rgba(170,170,170,.07)',
+        fill:true,tension:.4,pointRadius:4,borderWidth:2.5,
+        pointBackgroundColor:'#aaa'
+      }]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{
+        x:{ticks:{font:{size:9},color:'#666'},grid:{display:false}},
+        y:{ticks:{font:{size:9},color:'#666',callback:v=>v+'kg'},grid:{color:'rgba(128,128,128,.07)'}}
+      }
+    }
+  });
+}
+
+// ====== REPORT ======
+let reportExChart=null;
+function renderReport(){
+  const el=document.getElementById('report-content');
+
+  // ── FINANCE ──
+  const totalPnl=trades.reduce((a,t)=>a+t.pnl,0);
+  const done=trades.filter(t=>t.result);
+  const wins=done.filter(t=>t.result==='win').length;
+  const wr=done.length?Math.round(wins/done.length*100):0;
+  const avgRR=done.length?(done.reduce((a,t)=>a+t.rr,0)/done.length).toFixed(2):'—';
+  const avgDisc=trades.length?(trades.reduce((a,t)=>a+t.disc,0)/trades.length).toFixed(1):'—';
+
+  // ── SWIM ──
+  const now=new Date(todayStr()+'T12:00:00');
+  const thisMonth=swimSessions.filter(s=>{const d=new Date(s.date+'T12:00:00');return d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth();});
+  const swimDist=thisMonth.reduce((a,s)=>a+s.distance,0);
+
+  // ── MUSCU: build per-session avg weight timeline ──
+  const allRec=Object.values(sessionHistory).flat().sort((a,b)=>new Date(a.date)-new Date(b.date));
+  // exMap: name -> [maxKg per session]
+  const exMap={};
+  allRec.forEach(rec=>{
+    rec.exercises.forEach(ex=>{
+      const maxKg=ex.sets.length?Math.max(...ex.sets.map(s=>s.kg||0)):0;
+      if(maxKg>0){if(!exMap[ex.name])exMap[ex.name]=[];exMap[ex.name].push({date:rec.date,kg:maxKg});}
+    });
+  });
+  // avgExWeightPerSession: [{date, avgMax}] — average of all exercise maxKg per session date
+  const dateMap={};
+  allRec.forEach(rec=>{
+    if(!dateMap[rec.date]) dateMap[rec.date]={total:0,count:0};
+    rec.exercises.forEach(ex=>{
+      const maxKg=ex.sets.length?Math.max(...ex.sets.map(s=>s.kg||0)):0;
+      if(maxKg>0){dateMap[rec.date].total+=maxKg;dateMap[rec.date].count++;}
+    });
+  });
+  const avgExTimeline=Object.keys(dateMap).sort().map(date=>{
+    const d=dateMap[date];
+    const dt=new Date(date+'T12:00:00');
+    return {label:dt.getDate()+'/'+(dt.getMonth()+1),avg:d.count?+(d.total/d.count).toFixed(1):0};
+  });
+
+  const exNames=Object.keys(exMap);
+  let totalProg=0,progCount=0;
+  exNames.forEach(n=>{
+    const pts=exMap[n];if(pts.length>1){totalProg+=(pts[pts.length-1].kg-pts[0].kg);progCount++;}
+  });
+  const avgProgVal=progCount>0?(totalProg/progCount).toFixed(1):'—';
+
+  // ── LIFESTYLE ──
+  const habDone=habits.filter(h=>h.status===true).length;
+  const habTotal=habits.length;
+  const lsScore=habTotal>0?Math.round(habDone/habTotal*100):0;
+  const lsDone=lsTasks.filter(t=>t.done).length;
+
+  el.innerHTML=`
+    <div class="seclbl">📊 Finance — Trading</div>
+    <div class="card" style="margin-bottom:12px;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+        <div class="scard"><div class="slbl">PNL total</div><div class="sval ${totalPnl>=0?'pos':'neg'}" style="font-size:18px;">${totalPnl>=0?'+':''}${totalPnl.toFixed(0)}<span class="sunit"> $</span></div></div>
+        <div class="scard"><div class="slbl">Win rate</div><div class="sval" style="font-size:18px;">${wr}<span class="sunit">%</span></div></div>
+        <div class="scard"><div class="slbl">RR moyen</div><div class="sval" style="font-size:18px;">1:${avgRR}</div></div>
+        <div class="scard"><div class="slbl">Discipline</div><div class="sval" style="font-size:18px;">${avgDisc}<span class="sunit">/10</span></div></div>
+      </div>
+      <div style="font-size:12px;font-weight:800;color:var(--muted);margin-bottom:6px;">COURBE PNL CUMULÉ</div>
+      <div style="height:110px;"><canvas id="rpt-pnl"></canvas></div>
+    </div>
+
+    <div class="seclbl">🏊 Natation — ce mois</div>
+    <div class="card" style="margin-bottom:12px;">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+        <div class="scard swim-card"><div class="slbl">Distance</div><div class="sval swim-c" style="font-size:16px;">${swimDist.toLocaleString()}<span class="sunit">m</span></div></div>
+        <div class="scard swim-card"><div class="slbl">Séances</div><div class="sval swim-c" style="font-size:16px;">${thisMonth.length}</div></div>
+        <div class="scard swim-card"><div class="slbl">Moy./séance</div><div class="sval swim-c" style="font-size:16px;">${thisMonth.length?Math.round(swimDist/thisMonth.length).toLocaleString():'0'}<span class="sunit">m</span></div></div>
+      </div>
+    </div>
+
+    <div class="seclbl">🏋️ Musculation — Progression</div>
+    <div class="card" style="margin-bottom:12px;">
+      ${allRec.length===0?`<div class="empty" style="padding:12px 0;"><i class="ti ti-barbell"></i>Aucune séance enregistrée</div>`:`
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <div><div style="font-size:11px;color:var(--muted);">Progression moy. tous exos</div>
+          <div style="font-size:22px;font-weight:900;color:${parseFloat(avgProgVal)>=0?'var(--green)':'var(--red)'};">${avgProgVal!=='—'?(parseFloat(avgProgVal)>=0?'+':'')+avgProgVal+' kg':avgProgVal}</div></div>
+          <div style="text-align:right;"><div style="font-size:11px;color:var(--muted);">Exercices trackés</div><div style="font-size:22px;font-weight:900;">${exNames.length}</div></div>
+        </div>
+        ${avgExTimeline.length>=2?`
+          <div style="font-size:12px;font-weight:800;color:var(--muted);margin-bottom:6px;">CHARGE MOY. PAR SÉANCE (kg)</div>
+          <div style="height:110px;margin-bottom:14px;"><canvas id="rpt-ex"></canvas></div>
+        `:''}
+        ${bodyWeight.length>=2?`
+          <div style="font-size:12px;font-weight:800;color:var(--muted);margin-bottom:6px;">POIDS CORPOREL (kg)</div>
+          <div style="height:110px;"><canvas id="rpt-weight"></canvas></div>
+        `:''}
+        ${exNames.length?`
+          <div style="font-size:12px;font-weight:800;color:var(--muted);margin:12px 0 8px;">PAR EXERCICE</div>
+          ${exNames.slice(0,6).map(n=>{
+            const pts=exMap[n];
+            const diff=pts.length>1?+(pts[pts.length-1].kg-pts[0].kg).toFixed(1):0;
+            return `<div class="mhprow"><div class="mhpname">${n}</div>
+              <div class="mhpbar"><div class="mhpfill" style="width:${Math.min(100,pts[pts.length-1].kg/(Math.max(...pts.map(p=>p.kg))||1)*100)}%;background:${diff>=0?'var(--green)':'var(--red)'}"></div></div>
+              <div class="mhpdiff" style="color:${diff>=0?'var(--green)':'var(--red)'};">${diff>=0?'+':''}${diff}kg</div></div>`;
+          }).join('')}
+        `:''}
+      `}
+    </div>
+
+    <div class="seclbl">💜 Lifestyle — Discipline</div>
+    <div class="card" style="margin-bottom:24px;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="scard"><div class="slbl">Habitudes du jour</div><div class="sval" style="font-size:18px;">${habDone}/${habTotal}</div></div>
+        <div class="scard"><div class="slbl">Score</div><div class="sval" style="font-size:18px;color:${lsScore>=70?'var(--green)':lsScore>=40?'var(--gold)':'var(--red)'};">${lsScore}<span class="sunit">%</span></div></div>
+        <div class="scard" style="grid-column:span 2;"><div class="slbl">Tâches programmées terminées</div><div class="sval" style="font-size:18px;">${lsDone}/${lsTasks.length}</div></div>
+      </div>
+      <div class="progwrap" style="margin-top:12px;"><div class="progbar" style="width:${lsScore}%;background:${lsScore>=70?'var(--green)':lsScore>=40?'var(--gold)':'var(--red)'};"></div></div>
+    </div>
+  `;
+
+  setTimeout(()=>{
+    // PNL chart
+    const pc=document.getElementById('rpt-pnl');
+    if(pc){
+      const sorted=[...trades].filter(t=>t.result).sort((a,b)=>new Date(a.date)-new Date(b.date));
+      let cum=0,data=[0]; sorted.forEach(t=>{cum+=t.pnl;data.push(+cum.toFixed(2));});
+      const isPos=cum>=0,col=isPos?'#2eb872':'#e05252';
+      if(reportPnlChart){reportPnlChart.destroy();reportPnlChart=null;}
+      reportPnlChart=new Chart(pc,{type:'line',data:{labels:data.map((_,i)=>i),datasets:[{data,borderColor:col,backgroundColor:isPos?'rgba(46,184,114,.07)':'rgba(224,82,82,.07)',fill:true,tension:.4,pointRadius:2,borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{display:false},y:{ticks:{font:{size:9},color:'#666',callback:v=>(v>=0?'+':'')+v+'$'},grid:{color:'rgba(128,128,128,.06)'}}}}});
+    }
+    // Avg exercise weight chart
+    const ec=document.getElementById('rpt-ex');
+    if(ec&&avgExTimeline.length>=2){
+      if(reportExChart){reportExChart.destroy();reportExChart=null;}
+      reportExChart=new Chart(ec,{type:'line',data:{labels:avgExTimeline.map(p=>p.label),datasets:[{data:avgExTimeline.map(p=>p.avg),borderColor:'#c084fc',backgroundColor:'rgba(192,132,252,.07)',fill:true,tension:.4,pointRadius:3,borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:9},color:'#666'},grid:{display:false}},y:{ticks:{font:{size:9},color:'#666',callback:v=>v+'kg'},grid:{color:'rgba(128,128,128,.06)'}}}}});
+    }
+    // Body weight chart
+    const wc=document.getElementById('rpt-weight');
+    if(wc&&bodyWeight.length>=2){
+      if(reportWeightChart){reportWeightChart.destroy();reportWeightChart=null;}
+      reportWeightChart=new Chart(wc,{type:'line',data:{labels:bodyWeight.map(w=>{const d=new Date(w.date+'T12:00:00');return d.getDate()+'/'+(d.getMonth()+1);}),datasets:[{data:bodyWeight.map(w=>w.kg),borderColor:'#aaa',backgroundColor:'rgba(170,170,170,.07)',fill:true,tension:.4,pointRadius:3,borderWidth:2,pointBackgroundColor:'#aaa'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:9},color:'#666'},grid:{display:false}},y:{ticks:{font:{size:9},color:'#666',callback:v=>v+'kg'},grid:{color:'rgba(128,128,128,.06)'}}}}});
+    }
+  },120);
+}
+
+
+const LS_KEY = 'dashboard_v1';
+function saveAll(){
+  try{
+    localStorage.setItem(LS_KEY, JSON.stringify({
+      trades, habits, sessions, weekPlan, sessionHistory,
+      swimSessions, budgetCats, tasks, lsTasks, bodyWeight
+    }));
+  } catch(e){ console.warn('save failed',e); }
+}
+function loadAll(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(!raw) return false;
+    const d = JSON.parse(raw);
+    if(d.trades)         trades         = d.trades;
+    if(d.habits)         habits         = d.habits;
+    if(d.sessions)       sessions       = d.sessions;
+    if(d.weekPlan)       weekPlan       = d.weekPlan;
+    if(d.sessionHistory) sessionHistory = d.sessionHistory;
+    if(d.swimSessions)   swimSessions   = d.swimSessions;
+    if(d.budgetCats)     budgetCats     = d.budgetCats;
+    if(d.tasks)          tasks          = d.tasks;
+    if(d.lsTasks)        lsTasks        = d.lsTasks;
+    if(d.bodyWeight)     bodyWeight     = d.bodyWeight;
+    return true;
+  } catch(e){ return false; }
+}
+
+// ====== DATE NAVIGATION ======
+function shiftDay(delta){
+  const base = _todayOverride ? new Date(_todayOverride+'T12:00:00') : new Date();
+  base.setDate(base.getDate()+delta);
+  _todayOverride = base.toISOString().split('T')[0];
+  updateHomeDate();
+  // Show/hide "Aujourd'hui" button
+  const realToday = new Date().toISOString().split('T')[0];
+  document.getElementById('today-btn').style.display = _todayOverride===realToday?'none':'inline-block';
+  // Re-render lifestyle scheduled tasks (today filter changes)
+  renderLsScheduled();
+}
+function goToday(){
+  _todayOverride = null;
+  updateHomeDate();
+  document.getElementById('today-btn').style.display='none';
+  renderLsScheduled();
+}
+function updateHomeDate(){
+  const now = new Date(todayStr()+'T12:00:00');
+  const ds=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
+  const ms=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+  const realToday = new Date().toISOString().split('T')[0];
+  const isToday = todayStr()===realToday;
+  document.getElementById('hday').textContent = isToday ? 'Aujourd\'hui' : ds[now.getDay()];
+  document.getElementById('hdate').textContent = now.getDate()+' '+ms[now.getMonth()]+' '+now.getFullYear();
+}
+
+
+function updateClock(){
+  const now=new Date();
+  const t=now.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+  document.getElementById('clock').textContent=t;
+  document.getElementById('clock2').textContent=t;
+}
+setInterval(updateClock,1000); updateClock();
+
+// ====== TOAST ======
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),2300);
+}
+
+window.onload=()=>{
+  updateHomeDate();
+
+  const loaded=loadAll();
+  if(loaded) toast('✓ Données restaurées');
+
+  resetTradeForm();
+  document.getElementById('lst-date').value=todayStr();
+  renderTrades(); renderHabits(); renderLsScheduled(); renderMuscu();
+  renderSwimStats(); renderWeightChart(); renderBudget(); renderTasks(); renderHome();
+
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  }
+};
+</script>
+</body>
+</html>
